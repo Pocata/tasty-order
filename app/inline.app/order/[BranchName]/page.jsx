@@ -1,16 +1,27 @@
-"use client";
+// app/inline.app/[BranchName]/page.jsx
+import OrderMenuClient from "./_components/OrderMenuClient";
+import BranchShop from "@/public/BranchShop.json";
 
-import { useParams } from "next/navigation";
+// 處理 SSG（靜態生成）
+export async function generateStaticParams() {
+  //const branches = await fetch('...');
+  // return branches.map(b => ({ BranchName: b.slug }));
 
-const blob = await put();
+  return BranchShop.map((branch) => ({
+    BranchName: branch.BranchName, // 注意：大小寫要跟資料夾 [BranchName] 完全一致
+  }));
+}
 
-export default function () {
-  const { BranchName } = useParams();
+export default async function OrderMenuPage({ params }) {
+  // 在 Server 端直接解碼參數
+  const { BranchName } = await params;
   const decodedBranchName = decodeURIComponent(BranchName);
+
   return (
     <div>
-      <img src="" alt="" />
-      <p>Here is {decodedBranchName} Oreder menu page</p>
+      <p>Here is {decodedBranchName} Order menu page</p>
+      {/* 把狀態管理交棒給 Client 元件 */}
+      <OrderMenuClient />
     </div>
   );
 }
