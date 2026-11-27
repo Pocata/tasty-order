@@ -21,7 +21,7 @@ export async function GET() {
     const fullMenu = await Single.find({});
     return NextResponse.json(fullMenu, { status: 200 });
   } catch (error) {
-    return NextResponse.json(error, { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
@@ -35,6 +35,52 @@ export async function POST(req) {
     const description = formData.get("description") || "";
     const tag = formData.get("tag");
     const file = formData.get("image");
+
+    //  在這裡加上 API 層面的 Schema 驗證
+    // ==========================================
+
+    // 檢查必填欄位
+    if (!name || !name.trim()) {
+      return NextResponse.json(
+        { error: "餐點名稱為必填欄位" },
+        { status: 400 },
+      );
+    }
+
+    if (!price) {
+      return NextResponse.json(
+        { error: "餐點價格為必填欄位" },
+        { status: 400 },
+      );
+    }
+
+    // 檢查價格格式與數值範圍
+    const numericPrice = Number(price);
+    if (isNaN(numericPrice) || numericPrice < 0) {
+      return NextResponse.json(
+        { error: "價格必須為大於或等於 0 的數字" },
+        { status: 400 },
+      );
+    }
+
+    // 檢查分類 (tag) 是否在合法的分類清單內
+    const CATEGORIES = [
+      "副餐",
+      "主餐",
+      "沙拉",
+      "湯品",
+      "飲品",
+      "甜點",
+      "招牌單點",
+    ];
+    if (tag && !CATEGORIES.includes(tag)) {
+      return NextResponse.json(
+        { error: "無效的餐點分類 (tag)" },
+        { status: 400 },
+      );
+    }
+    // ==========================================
+
     // 2. 處理 Vercel Blob 圖片上傳
     let uploadedImgUrl = "";
     console.log("--- 偵錯資訊 ---");
@@ -43,6 +89,7 @@ export async function POST(req) {
       console.log("檔案大小:", file?.size);
       const blob = await put(`menus/${file.name}`, file, {
         access: "public",
+        token: process.env.BLOB_READ_WRITE_TOKEN,
       });
       uploadedImgUrl = blob.url;
       console.log("上傳後取得的網址 uploadedImgUrl:", uploadedImgUrl);
@@ -52,7 +99,7 @@ export async function POST(req) {
 
     // 3. 依據 onModel 分流：先建立底層的實體商品
     // if (onModel === "Single") {
-    const newSingle = new Single({
+    let newSingle = new Single({
       name,
       price,
       description,
@@ -62,42 +109,6 @@ export async function POST(req) {
     const savedSingle = await newSingle.save();
     createdProductId = savedSingle._id; // 取得單點商品的 ID
 
-    // } else if (onModel === "Combo") {
-    //   // 如果是套餐，前端需要傳入預先選好的副餐與飲品 ID
-    //   const sideId = formData.get("sideId");
-    //   const drinkId = formData.get("drinkId");
-
-    //   const newCombo = new Combo({
-    //     name,
-    //     price,
-    //     description,
-    //     imgUrl: uploadedImgUrl,
-    //     details: {
-    //       side: sideId ? new mongoose.Types.ObjectId(sideId) : undefined,
-    //       drink: drinkId ? new mongoose.Types.ObjectId(drinkId) : undefined,
-    //     },
-    //   });
-    //   const savedCombo = await newCombo.save();
-    //   createdProductId = savedCombo._id; // 取得套餐商品的 ID
-
-    // } else {
-    //   return NextResponse.json({ error: "無效的 onModel 類型" }, { status: 400 });
-    // }
-
-    // 4.  最終核心：建立並存入 MenuItem 殼層
-    // 把實體商品的類型與 ID 封裝進去
-    // const newMenuItem = new MenuItem({
-    //   onModel: onModel,         // 存入 "Single" 或 "Combo"
-    //   content: createdProductId // 存入剛剛上方拿到的實體商品 _id
-    // });
-
-    // const savedMenuItem = await newMenuItem.save();
-
-    // 5. 回傳成功建立的 MenuItem
-    // return NextResponse.json({
-    //   message: "成功存入 MenuItem！",
-    //   data: savedMenuItem
-    // }, { status: 201 });
     return NextResponse.json(
       {
         message: "成功存入 Single！",

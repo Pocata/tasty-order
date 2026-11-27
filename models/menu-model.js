@@ -12,6 +12,8 @@ const SingleSchema = new Schema({
   imgUrl: { type: String, default: "" },
   isAvailable: { type: Boolean, default: true },
 });
+export const Single =
+  mongoose.models.Single || mongoose.model("Single", SingleSchema);
 
 // const ComboSchema = new Schema({
 //   _id: Schema.Types.ObjectId,
@@ -36,8 +38,6 @@ const SingleSchema = new Schema({
 //   //動態指定 ref 的對象
 // });
 
-export const Single =
-  mongoose.models.Single || mongoose.model("Single", SingleSchema);
 // export const Combo =
 //   mongoose.models.Combo || mongoose.model("Combo", ComboSchema);
 // export const MenuItem =

@@ -47,3 +47,20 @@ a {
     color-scheme: dark;
   }
 }
+@import "tailwindcss";
+
+@theme {
+  /* 自訂一個超小螢幕的斷點 */
+  --breakpoint-xs: 480px;
+
+  /* 
+    以下是 Tailwind v4 的預設斷點，
+    如果數值與你的需求相同，其實可以省略不寫。
+    若需要覆蓋或修改數值，才需要寫出來：
+  */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
